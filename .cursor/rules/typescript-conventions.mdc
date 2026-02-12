@@ -1,0 +1,46 @@
+---
+description: TypeScript coding conventions for clean, modular code
+globs: "**/*.ts"
+alwaysApply: false
+---
+
+# TypeScript Conventions
+
+## File Size
+
+- Target: 150-250 lines per file
+- Maximum: 350 lines
+- If a file exceeds 350, split by responsibility
+
+## Imports
+
+- Use `@/` path aliases everywhere, never relative `../` imports
+- Only barrel files (`index.ts`) may use `./` for sibling re-exports
+- Group imports: external packages, then `@/` internal, then types
+
+## Environment & Constants
+
+- All `process.env` reads go through `src/env.ts`
+- Hardcoded config values belong in `src/constants/`
+- Never inline magic strings or numbers
+
+## Comments
+
+- Single-line comments only
+- Concise, explain "why" not "what"
+- No redundant comments; code should be self-documenting
+- No emoji in comments or code
+
+## Code Patterns
+
+- Early returns over nested conditionals
+- Async/await over raw promises
+- Explicit return types on public functions
+- No `any` type; use `unknown` if needed
+
+## Naming
+
+- Files: `kebab-case.ts`
+- Classes: `PascalCase`
+- Functions/variables: `camelCase`
+- Constants: `SCREAMING_SNAKE_CASE`

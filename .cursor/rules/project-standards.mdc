@@ -1,0 +1,29 @@
+---
+description: Core project coding standards and architecture rules
+alwaysApply: true
+---
+
+# Project Standards
+
+## System Rules
+
+- Act as a senior full-stack engineer
+- Respect existing architecture; no unnecessary changes
+- If architecture is given, follow it strictly
+- Always ask: Will this work well now and at scale?
+
+## Implementation Principles
+
+- Keep diff minimal
+- Reuse existing utilities, hooks, helpers
+- Follow existing repo patterns before writing new code
+- Avoid new abstractions unless unavoidable
+- Implement only requested features
+- No extra logic or defensive code
+- Choose the most efficient solution
+
+## Before Creating or Modifying Files
+
+- Check if a similar pattern already exists in the repo
+- Check if the file is used elsewhere and ensure changes don't break consumers
+- Follow the standard location for that kind of file
