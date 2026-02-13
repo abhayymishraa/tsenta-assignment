@@ -2,12 +2,13 @@ import type { Page } from "playwright";
 import type { UserProfile } from "@/types";
 import { env } from "@/env";
 import { BasePlatform } from "@/platforms/base-platform";
+import type { PlatformDeps } from "@/platforms/base-platform";
 import { ACME } from "@/platforms/acme/acme-selectors";
 import { ACME_MAPPINGS } from "@/platforms/field-mappings";
 
 export class AcmePlatform extends BasePlatform {
-  constructor(page: Page, profile: UserProfile) {
-    super(page, profile, "acme");
+  constructor(page: Page, profile: UserProfile, deps?: PlatformDeps) {
+    super(page, profile, "acme", deps);
   }
 
   get platformName(): string {
@@ -40,15 +41,11 @@ export class AcmePlatform extends BasePlatform {
     await this.fileUpload.upload(ACME.resume, env.RESUME_PATH);
     await this.human.betweenFields();
 
-    await this.fields.selectDropdown(
-      ACME.experienceLevel,
-      ACME_MAPPINGS.experience[this.profile.experienceLevel],
-    );
+    const experience = await this.resolveMapping("experience", this.profile.experienceLevel);
+    await this.fields.selectDropdown(ACME.experienceLevel, experience);
 
-    await this.fields.selectDropdown(
-      ACME.education,
-      ACME_MAPPINGS.education[this.profile.education],
-    );
+    const education = await this.resolveMapping("education", this.profile.education);
+    await this.fields.selectDropdown(ACME.education, education);
 
     await this.fillSchoolTypeahead();
     await this.selectSkills();
@@ -60,7 +57,6 @@ export class AcmePlatform extends BasePlatform {
   protected async fillAdditionalQuestions(): Promise<void> {
     this.log.startStep("additional-questions");
 
-    // Work authorization
     const authValue = this.profile.workAuthorized ? "yes" : "no";
     await this.fields.selectRadio("workAuth", authValue);
 
@@ -77,10 +73,8 @@ export class AcmePlatform extends BasePlatform {
       await this.fields.fillInput(ACME.salaryExpectation, this.profile.salaryExpectation);
     }
 
-    await this.fields.selectDropdown(
-      ACME.referral,
-      ACME_MAPPINGS.referral[this.profile.referralSource] ?? this.profile.referralSource,
-    );
+    const referral = await this.resolveMapping("referral", this.profile.referralSource);
+    await this.fields.selectDropdown(ACME.referral, referral);
 
     await this.fields.fillTextarea(ACME.coverLetter, this.profile.coverLetter);
 
@@ -96,7 +90,6 @@ export class AcmePlatform extends BasePlatform {
 
     await this.fields.click(ACME.submitButton);
 
-    // Wait for success page to appear after submission delay
     await this.page.locator(ACME.successPage).waitFor({ state: "visible", timeout: 10000 });
     await this.human.pageTransition();
 
@@ -107,6 +100,17 @@ export class AcmePlatform extends BasePlatform {
   }
 
   // -- Private helpers --
+
+  // Resolve mapping through AI field mapper if available, else static
+  private async resolveMapping(category: string, profileValue: string): Promise<string> {
+    if (this.fieldMapper) {
+      const mapped = await this.fieldMapper.mapValue(category, profileValue);
+      if (mapped) return mapped;
+    }
+
+    const staticMap = ACME_MAPPINGS[category as keyof typeof ACME_MAPPINGS];
+    return (staticMap as Record<string, string>)[profileValue] ?? profileValue;
+  }
 
   private async fillSchoolTypeahead(): Promise<void> {
     await this.typeahead.fill({

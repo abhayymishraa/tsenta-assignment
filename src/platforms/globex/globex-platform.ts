@@ -2,12 +2,13 @@ import type { Page } from "playwright";
 import type { UserProfile } from "@/types";
 import { env } from "@/env";
 import { BasePlatform } from "@/platforms/base-platform";
+import type { PlatformDeps } from "@/platforms/base-platform";
 import { GLOBEX } from "@/platforms/globex/globex-selectors";
 import { GLOBEX_MAPPINGS } from "@/platforms/field-mappings";
 
 export class GlobexPlatform extends BasePlatform {
-  constructor(page: Page, profile: UserProfile) {
-    super(page, profile, "globex");
+  constructor(page: Page, profile: UserProfile, deps?: PlatformDeps) {
+    super(page, profile, "globex", deps);
   }
 
   get platformName(): string {
@@ -46,15 +47,11 @@ export class GlobexPlatform extends BasePlatform {
     await this.fileUpload.upload(GLOBEX.resume, env.RESUME_PATH);
     await this.human.betweenFields();
 
-    await this.fields.selectDropdown(
-      GLOBEX.experience,
-      GLOBEX_MAPPINGS.experience[this.profile.experienceLevel],
-    );
+    const experience = await this.resolveMapping("experience", this.profile.experienceLevel);
+    await this.fields.selectDropdown(GLOBEX.experience, experience);
 
-    await this.fields.selectDropdown(
-      GLOBEX.degree,
-      GLOBEX_MAPPINGS.education[this.profile.education],
-    );
+    const education = await this.resolveMapping("education", this.profile.education);
+    await this.fields.selectDropdown(GLOBEX.degree, education);
 
     await this.fillSchoolTypeahead();
     await this.selectSkillChips();
@@ -67,11 +64,9 @@ export class GlobexPlatform extends BasePlatform {
 
     await this.expandSection("additional");
 
-    // Work authorization toggle
     if (this.profile.workAuthorized) {
       await this.activateToggle(GLOBEX.workAuthToggle);
 
-      // Visa toggle appears when work auth is active
       if (this.profile.requiresVisa) {
         await this.page.locator(GLOBEX.visaBlock).waitFor({ state: "visible", timeout: 3000 });
         await this.activateToggle(GLOBEX.visaToggle);
@@ -81,10 +76,8 @@ export class GlobexPlatform extends BasePlatform {
     await this.fields.fillDate(GLOBEX.startDate, this.profile.earliestStartDate);
     await this.setSalarySlider();
 
-    await this.fields.selectDropdown(
-      GLOBEX.source,
-      GLOBEX_MAPPINGS.referral[this.profile.referralSource] ?? this.profile.referralSource,
-    );
+    const referral = await this.resolveMapping("referral", this.profile.referralSource);
+    await this.fields.selectDropdown(GLOBEX.source, referral);
 
     await this.fields.fillTextarea(GLOBEX.motivation, this.profile.coverLetter);
 
@@ -99,7 +92,6 @@ export class GlobexPlatform extends BasePlatform {
 
     await this.fields.click(GLOBEX.submitButton);
 
-    // Wait for confirmation to appear after submission delay
     await this.page.locator(GLOBEX.confirmation).waitFor({ state: "visible", timeout: 10000 });
     await this.human.pageTransition();
 
@@ -111,11 +103,21 @@ export class GlobexPlatform extends BasePlatform {
 
   // -- Private helpers --
 
+  // Resolve mapping through AI field mapper if available, else static
+  private async resolveMapping(category: string, profileValue: string): Promise<string> {
+    if (this.fieldMapper) {
+      const mapped = await this.fieldMapper.mapValue(category, profileValue);
+      if (mapped) return mapped;
+    }
+
+    const staticMap = GLOBEX_MAPPINGS[category as keyof typeof GLOBEX_MAPPINGS];
+    return (staticMap as Record<string, string>)[profileValue] ?? profileValue;
+  }
+
   private async expandSection(section: string): Promise<void> {
     const header = this.page.locator(GLOBEX.sectionHeader(section));
     const body = this.page.locator(GLOBEX.sectionBody(section));
 
-    // Only expand if not already open
     const isOpen = await body.evaluate((el) => el.classList.contains("open"));
     if (!isOpen) {
       await this.human.hoverAndClick(header);
@@ -162,13 +164,10 @@ export class GlobexPlatform extends BasePlatform {
     if (!this.profile.salaryExpectation) return;
 
     const salary = parseInt(this.profile.salaryExpectation, 10);
-    // Clamp to slider range and round to nearest step
     const clamped = Math.max(30000, Math.min(200000, salary));
     const stepped = Math.round(clamped / 5000) * 5000;
 
     await this.page.locator(GLOBEX.salary).fill(String(stepped));
-
-    // Trigger the display update
     await this.page.locator(GLOBEX.salary).dispatchEvent("input");
     await this.human.betweenFields();
   }

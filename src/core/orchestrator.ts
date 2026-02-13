@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import type { UserProfile, ApplicationResult } from "@/types";
+import type { PlatformDeps } from "@/platforms/base-platform";
 import { env } from "@/env";
 import { BROWSER_CONFIG } from "@/constants";
 import { detectPlatform } from "@/core/platform-detector";
@@ -7,13 +8,15 @@ import { createPlatform } from "@/platforms";
 import { Logger } from "@/core/logger";
 
 // Orchestrates the full automation flow: browser launch, platform detection,
-// form filling, and cleanup.
+// form filling, and cleanup. Accepts optional AI-ready dependencies.
 export class ApplicationOrchestrator {
   private profile: UserProfile;
   private log: Logger;
+  private deps?: PlatformDeps;
 
-  constructor(profile: UserProfile) {
+  constructor(profile: UserProfile, deps?: PlatformDeps) {
     this.profile = profile;
+    this.deps = deps;
     this.log = new Logger("orchestrator");
   }
 
@@ -30,12 +33,11 @@ export class ApplicationOrchestrator {
       const page = await context.newPage();
       await page.goto(url, { waitUntil: "domcontentloaded" });
 
-      // Detect platform from URL
       const platformType = detectPlatform(url);
       this.log.info("detection", `Detected platform: ${platformType}`);
 
-      // Create platform-specific handler and run automation
-      const platform = createPlatform(platformType, page, this.profile);
+      // Pass AI deps through to the platform
+      const platform = createPlatform(platformType, page, this.profile, this.deps);
       const result = await platform.apply();
 
       return result;
@@ -50,6 +52,6 @@ export class ApplicationOrchestrator {
       };
     } finally {
       await browser.close();
-    }
+    } 
   }
 }
