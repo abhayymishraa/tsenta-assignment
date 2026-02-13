@@ -1,3 +1,79 @@
+# ATS Form Automator
+
+A Playwright-based automation system that fills job application forms across multiple ATS platforms using a single candidate profile.
+
+## Quick Start
+
+```bash
+npm install
+npx playwright install chromium
+
+# Terminal 1: start the mock forms
+npm run serve
+
+# Terminal 2: run the automation
+npm start
+```
+
+Both forms (Acme Corp + Globex Corp) will be filled and submitted automatically. You'll see confirmation IDs printed in the console.
+
+## Available Commands
+
+| Command | What it does |
+|---|---|
+| `npm start` | Runs the full automation against both forms |
+| `npm test` | Runs all 33 tests (unit + integration) |
+| `npm run test:unit` | Runs 30 unit tests (under 2 seconds) |
+| `npm run test:integration` | Runs 3 integration tests (launches browser) |
+| `npm run serve` | Starts the mock form server on port 3939 |
+
+## Project Structure
+
+```
+src/
+├── automator.ts          # Entry point
+├── env.ts                # Environment config (URLs, feature flags)
+├── types.ts              # UserProfile, ApplicationResult types
+├── profile.ts            # Candidate data to fill forms with
+├── constants/            # Browser config, target URLs
+├── core/
+│   ├── orchestrator.ts   # Browser lifecycle, platform dispatch
+│   ├── platform-detector.ts  # URL-based platform detection
+│   ├── human-behavior.ts # Variable delays, typing speed, hover
+│   └── logger.ts         # Structured logging with screenshots
+├── platforms/
+│   ├── base-platform.ts  # Abstract base with runStep() template
+│   ├── field-mappings.ts # Profile value -> form value translations
+│   ├── index.ts          # Platform registry
+│   ├── acme/             # Acme Corp: multi-step wizard
+│   └── globex/           # Globex Corp: accordion form
+├── actions/
+│   ├── field-actions.ts  # Shared: fill input, select dropdown, checkbox
+│   ├── typeahead-handler.ts  # Sync + async typeahead
+│   └── file-upload-handler.ts
+├── interfaces/           # Contracts for AI-powered fallback (future)
+└── cache/                # In-memory cache for resolved values
+```
+
+## Design Write-Up
+
+See [DESIGN.md](DESIGN.md) for details on:
+- How the code is structured and why
+- Trade-offs made
+- What was the hardest part
+- AI tools used
+
+## Output
+
+Each run produces:
+- **Console logs** with timestamps, step names, and durations
+- **Screenshots** in `screenshots/<platform>-<timestamp>/` (one per step)
+- **Traces** in `traces/` (viewable with `npx playwright show-trace traces/<file>.zip`)
+
+---
+
+# Original Assessment Brief
+
 # Tsenta - Software Engineering Intern Take-Home Assessment
 
 **Time estimate**: 2-4 hours

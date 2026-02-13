@@ -2,66 +2,71 @@
 
 ## How the Code is Structured
 
-The system uses a **Strategy Pattern** with a **Template Method** at its core, organized into four layers:
+The project is split into layers, each with one job:
 
 ```
 src/
-├── core/           # Orchestration, platform detection, human behavior, logging
-├── platforms/      # Strategy layer: base class, registry, per-platform adapters
-├── actions/        # Shared field interactions (text, dropdown, typeahead, upload)
-├── interfaces/     # Contracts for AI-augmented fallback (field mapper, selector resolver, cache)
-├── cache/          # In-memory cache for AI-resolved values
-├── constants/      # Browser config, application targets
-└── env.ts          # Single source of truth for all environment variables
+├── automator.ts       # Entry point -- loops through forms and runs automation
+├── env.ts             # All config values (URLs, paths, feature flags)
+├── constants/         # Browser settings, target URLs
+├── core/              # Browser management, platform detection, logging, human simulation
+├── platforms/         # One folder per ATS platform (Acme, Globex), plus shared base class
+├── actions/           # Reusable form interactions (fill input, select dropdown, upload file)
+├── interfaces/        # Contracts for future AI-powered features
+└── cache/             # Simple in-memory cache
 ```
 
-### Layer Responsibilities
+### How it works, step by step
 
-**Core** handles browser lifecycle, URL-based platform detection, structured logging with step timers, and human-like interaction simulation (variable typing speed, randomized delays, hover-before-click).
+1. `automator.ts` creates an orchestrator and loops through two targets (Acme + Globex)
+2. The orchestrator launches a browser, navigates to the URL, and figures out which platform it is
+3. Platform detection is simple -- if the URL contains `acme.html`, it's Acme; if `globex.html`, it's Globex
+4. A registry maps each platform name to its handler class (AcmePlatform or GlobexPlatform)
+5. The handler fills the form in 4 steps: personal info, experience, additional questions, submit
+6. Each step is wrapped in a helper called `runStep()` that logs timing, takes a screenshot, and catches errors
+7. After submission, it reads the confirmation ID from the success page and returns the result
 
-**Platforms** is the strategy layer. `BasePlatform` defines the template method (`apply()` calls `fillPersonalInfo` -> `fillExperience` -> `fillAdditionalQuestions` -> `submitForm`) and a `runStep()` wrapper that automatically handles logging, screenshots, and error capture for every step. Each platform (Acme, Globex) extends this base and implements its own form-filling logic. Selectors are isolated in dedicated files per platform for maintainability.
+### How platforms are organized
 
-**Actions** contains shared field operations that both platforms reuse: filling inputs, selecting dropdowns, checking boxes, handling typeaheads (both sync and async), and file uploads. These are UI-pattern abstractions, not platform abstractions.
+Both `AcmePlatform` and `GlobexPlatform` extend a base class called `BasePlatform`. The base class defines the order of steps (personal info, experience, questions, submit) but each platform fills in those steps differently.
 
-**Interfaces + Cache** define contracts (`IFieldMapper`, `ISelectorResolver`, `IFallbackStrategy`, `ICache`) that allow swapping the deterministic implementations with AI-powered ones. The static implementations work by default. AI is only called when deterministic matching fails, and results are cached to avoid repeated API calls.
+For example, "select skills" on Acme means checking checkboxes. On Globex, it means clicking chip elements. Both use the same profile data, but the UI interaction is completely different.
 
-### How Platform Detection Works
+Things that work the same everywhere (filling a text field, selecting a dropdown, uploading a file) live in the shared `actions/` folder. Things that are unique to one platform (expanding an accordion, toggling a switch) stay in that platform's file.
 
-URL pattern matching via regex in `platform-detector.ts`. Each URL pattern maps to a platform identifier (`acme`, `globex`). The registry in `platforms/index.ts` maps identifiers to constructors.
+### How to add a new ATS
 
-### How to Add a Third ATS
+1. Create a new folder under `platforms/` with a selectors file and a platform class
+2. Add the field value mappings for that platform
+3. Register it in the platform registry (one line)
+4. Add a URL pattern for detection (one line)
 
-1. Create `src/platforms/newats/newats-selectors.ts` with CSS selectors
-2. Create `src/platforms/newats/newats-platform.ts` extending `BasePlatform`
-3. Add a mapping entry in `field-mappings.ts`
-4. Register in `platforms/index.ts` registry
-5. Add URL pattern in `platform-detector.ts`
+No existing platform code needs to change.
 
-No existing platform code is modified. Open/Closed principle.
+### Field value mapping
 
-### Field Mapping Strategy
-
-Profile values don't always match form values (e.g., `education: "bachelors"` maps to `"bachelors"` on Acme but `"bs"` on Globex). All mappings are centralized in `field-mappings.ts` with a `PlatformMappings` interface. Each platform's `resolveMapping()` method checks an injected `IFieldMapper` first (for AI-powered resolution), then falls back to the static map.
+The same profile value often maps to different form values. For example, `education: "bachelors"` becomes `"bachelors"` on Acme but `"bs"` on Globex. All these translations are in one file (`field-mappings.ts`) so they're easy to find and update.
 
 ## Trade-offs
 
-**Deterministic over AI-first**: The system works perfectly without any AI dependencies or API keys. AI augmentation is additive, not required. This was intentional -- reliability matters more than cleverness for ATS automation.
+- **Reliability over speed**: Human-like delays add ~50 seconds per form. This is intentional -- real ATS platforms have bot detection, so realistic timing matters more than fast completion.
 
-**Isolated selectors files**: Each platform has a dedicated selectors file. This adds a file per platform but makes selector maintenance trivial and enables future self-healing selector resolution.
+- **One selectors file per platform**: This adds a file, but it keeps all CSS selectors in one place. If a selector breaks, you know exactly where to fix it.
 
-**Human-like behavior is always on**: Delays and variable typing are not optional. This adds ~50s per form but makes the automation indistinguishable from a human. Real ATS platforms have bot detection.
+- **Only shared what's truly shared**: "Fill a text input" is shared because both platforms do it. "Click a skill chip" is Globex-only and stays there. This avoids forced abstractions.
 
-**No over-abstraction**: Actions like "expand accordion" or "click chip" live in platform implementations, not in the shared actions layer. Only truly universal patterns (fill input, select dropdown, upload file) are shared. Abstractions are earned by appearing in 2+ platforms.
+- **AI-ready but AI-optional**: The system has interfaces for AI-powered field mapping and selector healing, but it works perfectly without them. No API keys needed. This was a conscious choice -- the deterministic path should always work.
 
 ## What Was the Hardest Part
 
-The **async typeahead on Globex** was the trickiest interaction. Results arrive after a random 300-800ms delay in shuffled order, so the automation can't rely on DOM presence or ordering. The solution: type a partial query, wait for the loading spinner to disappear, then scan the results list for a text match. The `TypeaheadHandler` abstracts this pattern for both sync (Acme) and async (Globex) variants.
+The **async typeahead on Globex** was the trickiest. The school search results arrive after a random delay (300-800ms) and come back in random order every time. The solution was to type a few characters, wait for the loading spinner to disappear, then scan the results for a text match. This same approach works for both Acme (instant results) and Globex (delayed results) through a single `TypeaheadHandler`.
 
-The **field mapping problem** was architecturally interesting. The same profile field maps to different form values across platforms. Rather than hardcoding translations in each platform, centralizing mappings in one file with a shared interface made it clean and extensible for AI fallback.
+The **field mapping problem** was also interesting. Different platforms use different values for the same concept. Rather than scattering translations across the code, putting them all in one central file made it clean and easy to extend.
 
 ## AI Tools Used
 
-- **Cursor** with Claude: Used for planning the architecture, generating initial implementations, debugging TypeScript compilation errors, and writing this design document. All code was reviewed and understood before committing.
-- **Web search**: Used to research Playwright best practices, strategy pattern implementations, and human-like behavior techniques for bot detection evasion.
+- **Cursor with Claude**: Used throughout the project for planning the architecture, writing implementations, fixing TypeScript errors, and creating this write-up. Every piece of code was reviewed and understood before moving forward.
+- **Web search**: Looked up Playwright best practices, strategy pattern examples, and human-like behavior techniques for avoiding bot detection.
+- **Agent skills**: Used the `playwright-e2e-testing` skill for test structure patterns and `nodejs-backend-patterns` skill for clean architecture guidance.
 
-The AI accelerated the implementation but the architectural decisions (strategy pattern, template method, interface-based DI for AI readiness, centralized field mappings) were deliberate design choices driven by the problem domain.
+The AI made implementation faster, but the design decisions -- choosing the strategy pattern, keeping field mappings centralized, building the template method for step execution, and designing the AI-ready interface layer -- came from thinking about the actual problem: automating forms across platforms with different UIs but the same data.
