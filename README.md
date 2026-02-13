@@ -4,28 +4,37 @@ A Playwright-based automation system that fills job application forms across mul
 
 ## Quick Start
 
+The simplest way to run -- just two commands:
+
 ```bash
 npm install
-npx playwright install chromium
+npm start
+```
 
+`npm install` installs all dependencies and Playwright browsers automatically. `npm start` starts the mock server, fills both forms, and stops the server when done. No separate terminals needed.
+
+### Fallback (if `npm start` has issues)
+
+If `npm start` doesn't work on your system, run the server and automator separately:
+
+```bash
 # Terminal 1: start the mock forms
 npm run serve
 
 # Terminal 2: run the automation
-npm start
+npm run start:automator
 ```
-
-Both forms (Acme Corp + Globex Corp) will be filled and submitted automatically. You'll see confirmation IDs printed in the console.
 
 ## Available Commands
 
 | Command | What it does |
 |---|---|
-| `npm start` | Runs the full automation against both forms |
+| `npm start` | Starts server, runs automation, stops server (single command) |
+| `npm run start:automator` | Runs just the automator (needs server running separately) |
+| `npm run serve` | Starts the mock form server on port 3939 |
 | `npm test` | Runs all 33 tests (unit + integration) |
 | `npm run test:unit` | Runs 30 unit tests (under 2 seconds) |
 | `npm run test:integration` | Runs 3 integration tests (launches browser) |
-| `npm run serve` | Starts the mock form server on port 3939 |
 
 ## Project Structure
 

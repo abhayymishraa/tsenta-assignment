@@ -4,8 +4,10 @@
   "description": "Tsenta Engineering Intern - Take-Home Assessment",
   "private": true,
   "scripts": {
+    "postinstall": "npx playwright install chromium",
     "serve": "npx serve mock-ats -p 3939",
-    "start": "npx tsx src/automator.ts",
+    "start": "bash scripts/run.sh",
+    "start:automator": "npx tsx src/automator.ts",
     "test": "npx playwright test",
     "test:unit": "npx playwright test --project=unit",
     "test:integration": "npx playwright test --project=integration"
