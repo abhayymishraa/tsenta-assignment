@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ACME_MAPPINGS, GLOBEX_MAPPINGS } from "../../src/platforms/field-mappings";
+import { ACME_MAPPINGS, GLOBEX_MAPPINGS } from "@/platforms/field-mappings";
 
 test.describe("Field Mappings - Acme", () => {
   test("maps all education levels", () => {

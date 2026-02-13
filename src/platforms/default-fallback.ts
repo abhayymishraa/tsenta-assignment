@@ -1,4 +1,8 @@
-import type { IFallbackStrategy, FallbackContext, FallbackDecision } from "@/interfaces";
+import type {
+  IFallbackStrategy,
+  FallbackContext,
+  FallbackDecision,
+} from "@/interfaces";
 
 // Default retry strategy with exponential backoff.
 // AI implementation would analyze DOM state and suggest alternatives.

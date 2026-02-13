@@ -47,10 +47,16 @@ export class GlobexPlatform extends BasePlatform {
     await this.fileUpload.upload(GLOBEX.resume, env.RESUME_PATH);
     await this.human.betweenFields();
 
-    const experience = await this.resolveMapping("experience", this.profile.experienceLevel);
+    const experience = await this.resolveMapping(
+      "experience",
+      this.profile.experienceLevel,
+    );
     await this.fields.selectDropdown(GLOBEX.experience, experience);
 
-    const education = await this.resolveMapping("education", this.profile.education);
+    const education = await this.resolveMapping(
+      "education",
+      this.profile.education,
+    );
     await this.fields.selectDropdown(GLOBEX.degree, education);
 
     await this.fillSchoolTypeahead();
@@ -68,15 +74,23 @@ export class GlobexPlatform extends BasePlatform {
       await this.activateToggle(GLOBEX.workAuthToggle);
 
       if (this.profile.requiresVisa) {
-        await this.page.locator(GLOBEX.visaBlock).waitFor({ state: "visible", timeout: 3000 });
+        await this.page
+          .locator(GLOBEX.visaBlock)
+          .waitFor({ state: "visible", timeout: 3000 });
         await this.activateToggle(GLOBEX.visaToggle);
       }
     }
 
-    await this.fields.fillDate(GLOBEX.startDate, this.profile.earliestStartDate);
+    await this.fields.fillDate(
+      GLOBEX.startDate,
+      this.profile.earliestStartDate,
+    );
     await this.setSalarySlider();
 
-    const referral = await this.resolveMapping("referral", this.profile.referralSource);
+    const referral = await this.resolveMapping(
+      "referral",
+      this.profile.referralSource,
+    );
     await this.fields.selectDropdown(GLOBEX.source, referral);
 
     await this.fields.fillTextarea(GLOBEX.motivation, this.profile.coverLetter);
@@ -92,10 +106,14 @@ export class GlobexPlatform extends BasePlatform {
 
     await this.fields.click(GLOBEX.submitButton);
 
-    await this.page.locator(GLOBEX.confirmation).waitFor({ state: "visible", timeout: 10000 });
+    await this.page
+      .locator(GLOBEX.confirmation)
+      .waitFor({ state: "visible", timeout: 10000 });
     await this.human.pageTransition();
 
-    const refNumber = await this.page.locator(GLOBEX.referenceNumber).textContent();
+    const refNumber = await this.page
+      .locator(GLOBEX.referenceNumber)
+      .textContent();
     this.log.endStep("submit");
 
     return refNumber ?? "";
@@ -104,7 +122,10 @@ export class GlobexPlatform extends BasePlatform {
   // -- Private helpers --
 
   // Resolve mapping through AI field mapper if available, else static
-  private async resolveMapping(category: string, profileValue: string): Promise<string> {
+  private async resolveMapping(
+    category: string,
+    profileValue: string,
+  ): Promise<string> {
     if (this.fieldMapper) {
       const mapped = await this.fieldMapper.mapValue(category, profileValue);
       if (mapped) return mapped;
@@ -127,7 +148,9 @@ export class GlobexPlatform extends BasePlatform {
 
   private async activateToggle(selector: string): Promise<void> {
     const toggle = this.page.locator(selector);
-    const isActive = await toggle.evaluate((el) => el.classList.contains("active"));
+    const isActive = await toggle.evaluate((el) =>
+      el.classList.contains("active"),
+    );
 
     if (!isActive) {
       await this.human.hoverAndClick(toggle);
@@ -151,7 +174,9 @@ export class GlobexPlatform extends BasePlatform {
       if (!mapped) continue;
 
       const chip = this.page.locator(GLOBEX.skillChip(mapped));
-      const isSelected = await chip.evaluate((el) => el.classList.contains("selected"));
+      const isSelected = await chip.evaluate((el) =>
+        el.classList.contains("selected"),
+      );
 
       if (!isSelected) {
         await this.human.hoverAndClick(chip);

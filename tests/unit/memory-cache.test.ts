@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { MemoryCache } from "../../src/cache/memory-cache";
+import { MemoryCache } from "@/cache/memory-cache";
 
 test.describe("MemoryCache", () => {
   let cache: MemoryCache;
@@ -40,7 +40,6 @@ test.describe("MemoryCache", () => {
     await cache.set("key", "value", 50);
     expect(await cache.get("key")).toBe("value");
 
-    // Wait for expiry
     await new Promise((r) => setTimeout(r, 100));
     expect(await cache.get("key")).toBeUndefined();
   });

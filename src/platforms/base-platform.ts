@@ -37,7 +37,12 @@ export abstract class BasePlatform {
   protected fallback: IFallbackStrategy;
   protected cache: ICache;
 
-  constructor(page: Page, profile: UserProfile, platformName: string, deps?: PlatformDeps) {
+  constructor(
+    page: Page,
+    profile: UserProfile,
+    platformName: string,
+    deps?: PlatformDeps,
+  ) {
     this.page = page;
     this.profile = profile;
     this.human = new HumanBehavior(page);
@@ -48,7 +53,8 @@ export abstract class BasePlatform {
 
     this.cache = deps?.cache ?? new MemoryCache();
     this.fieldMapper = deps?.fieldMapper;
-    this.selectorResolver = deps?.selectorResolver ?? new StaticSelectorResolver(this.cache);
+    this.selectorResolver =
+      deps?.selectorResolver ?? new StaticSelectorResolver(this.cache);
     this.fallback = deps?.fallbackStrategy ?? new DefaultFallbackStrategy();
   }
 
@@ -71,7 +77,9 @@ export abstract class BasePlatform {
       await this.runStep("02-experience", () => this.fillExperience());
       await this.runStep("03-additional", () => this.fillAdditionalQuestions());
 
-      const confirmationId = await this.runStep("04-submit", () => this.submitForm());
+      const confirmationId = await this.runStep("04-submit", () =>
+        this.submitForm(),
+      );
 
       this.log.endStep("application");
 
@@ -144,7 +152,10 @@ export abstract class BasePlatform {
           await this.page.waitForTimeout(decision.waitMs);
         }
 
-        this.log.warn(action, `Retry ${attempt}/${this.fallback.maxAttempts}: ${selector}`);
+        this.log.warn(
+          action,
+          `Retry ${attempt}/${this.fallback.maxAttempts}: ${selector}`,
+        );
       }
     }
 

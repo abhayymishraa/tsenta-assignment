@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { sampleProfile } from "../../src/profile";
+import { sampleProfile } from "@/profile";
 
 test.describe("UserProfile Completeness", () => {
   test("has all required personal fields", () => {
@@ -11,7 +11,13 @@ test.describe("UserProfile Completeness", () => {
   });
 
   test("has valid education and experience", () => {
-    const validEducation = ["high-school", "associates", "bachelors", "masters", "phd"];
+    const validEducation = [
+      "high-school",
+      "associates",
+      "bachelors",
+      "masters",
+      "phd",
+    ];
     const validExperience = ["0-1", "1-3", "3-5", "5-10", "10+"];
 
     expect(validEducation).toContain(sampleProfile.education);

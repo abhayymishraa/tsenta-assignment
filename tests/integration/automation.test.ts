@@ -1,8 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { ApplicationOrchestrator } from "../../src/core/orchestrator";
-import { sampleProfile } from "../../src/profile";
-
-const BASE_URL = "http://localhost:3939";
+import { ApplicationOrchestrator } from "@/core/orchestrator";
+import { sampleProfile } from "@/profile";
+import { env } from "@/env";
 
 test.describe("Automation - End to End", () => {
   let orchestrator: ApplicationOrchestrator;
@@ -12,7 +11,7 @@ test.describe("Automation - End to End", () => {
   });
 
   test("successfully submits Acme Corp application", async () => {
-    const result = await orchestrator.applyToJob(`${BASE_URL}/acme.html`);
+    const result = await orchestrator.applyToJob(`${env.BASE_URL}/acme.html`);
 
     expect(result.success).toBe(true);
     expect(result.confirmationId).toMatch(/^ACM-/);
@@ -21,7 +20,7 @@ test.describe("Automation - End to End", () => {
   });
 
   test("successfully submits Globex Corp application", async () => {
-    const result = await orchestrator.applyToJob(`${BASE_URL}/globex.html`);
+    const result = await orchestrator.applyToJob(`${env.BASE_URL}/globex.html`);
 
     expect(result.success).toBe(true);
     expect(result.confirmationId).toMatch(/^GX-/);
@@ -30,7 +29,9 @@ test.describe("Automation - End to End", () => {
   });
 
   test("returns error for invalid URL", async () => {
-    const result = await orchestrator.applyToJob(`${BASE_URL}/nonexistent.html`);
+    const result = await orchestrator.applyToJob(
+      `${env.BASE_URL}/nonexistent.html`,
+    );
 
     expect(result.success).toBe(false);
     expect(result.error).toBeTruthy();

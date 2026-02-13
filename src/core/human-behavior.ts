@@ -22,8 +22,10 @@ function random(min: number, max: number): number {
 }
 
 function getCharDelay(char: string): number {
-  if (/[a-zA-Z]/.test(char)) return random(CHAR_DELAY.LETTER.min, CHAR_DELAY.LETTER.max);
-  if (/[0-9]/.test(char)) return random(CHAR_DELAY.NUMBER.min, CHAR_DELAY.NUMBER.max);
+  if (/[a-zA-Z]/.test(char))
+    return random(CHAR_DELAY.LETTER.min, CHAR_DELAY.LETTER.max);
+  if (/[0-9]/.test(char))
+    return random(CHAR_DELAY.NUMBER.min, CHAR_DELAY.NUMBER.max);
   if (char === " ") return random(CHAR_DELAY.SPACE.min, CHAR_DELAY.SPACE.max);
   return random(CHAR_DELAY.SPECIAL.min, CHAR_DELAY.SPECIAL.max);
 }

@@ -40,7 +40,9 @@ export class FieldActions {
 
   // Click a radio button by name and value
   async selectRadio(name: string, value: string): Promise<void> {
-    const locator = this.page.locator(`input[name="${name}"][value="${value}"]`);
+    const locator = this.page.locator(
+      `input[name="${name}"][value="${value}"]`,
+    );
     await this.human.scrollTo(locator);
     await this.human.hoverAndClick(locator);
     await this.human.betweenFields();

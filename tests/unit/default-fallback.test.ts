@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { DefaultFallbackStrategy } from "../../src/platforms/default-fallback";
+import { DefaultFallbackStrategy } from "@/platforms/default-fallback";
 
 test.describe("DefaultFallbackStrategy", () => {
   test("retries with exponential backoff", async () => {

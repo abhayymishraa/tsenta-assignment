@@ -28,7 +28,9 @@ async function main(): Promise<void> {
 
   console.log("\n--- Summary ---");
   const succeeded = results.filter((r) => r.success).length;
-  console.log(`  ${succeeded}/${results.length} applications submitted successfully`);
+  console.log(
+    `  ${succeeded}/${results.length} applications submitted successfully`,
+  );
 }
 
 main();

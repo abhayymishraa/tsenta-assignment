@@ -7,7 +7,7 @@
 
 ## Context
 
-At Tsenta, we automate job applications across dozens of ATS (Applicant Tracking System) platforms, Greenhouse, Lever, Workday, and more. Each platform has different HTML structures, form patterns, and interaction models, but the *data* being entered is the same: name, email, resume, skills, etc.
+At Tsenta, we automate job applications across dozens of ATS (Applicant Tracking System) platforms, Greenhouse, Lever, Workday, and more. Each platform has different HTML structures, form patterns, and interaction models, but the _data_ being entered is the same: name, email, resume, skills, etc.
 
 This assessment gives you **two mock job application forms** with different layouts and interaction patterns. Your job is to build a Playwright automation system that fills out both forms using the same candidate profile, with a clean architecture that could scale to support additional platforms.
 
@@ -29,7 +29,7 @@ We've left some things underspecified on purpose. When something isn't spelled o
 
 The `UserProfile` in `src/profile.ts` is your source of truth for what data to enter. But the profile won't map 1:1 to every form field — dropdown values might differ between platforms, some fields won't have an exact match in the profile, and some form fields are optional.
 
-When there's no exact match, **map the profile data intelligently to the closest option**. For example, if the profile says `education: "bachelors"` but the dropdown has `"Bachelor's Degree"` or `"bs"`, pick the right one. For fields that have no corresponding profile data at all (like optional demographic questions), use a sensible default or skip them — the point is that every *required* interaction works correctly, not that values are hardcoded.
+When there's no exact match, **map the profile data intelligently to the closest option**. For example, if the profile says `education: "bachelors"` but the dropdown has `"Bachelor's Degree"` or `"bs"`, pick the right one. For fields that have no corresponding profile data at all (like optional demographic questions), use a sensible default or skip them — the point is that every _required_ interaction works correctly, not that values are hardcoded.
 
 ---
 
@@ -81,6 +81,7 @@ assessment-1/
 Open each form in your browser to explore them before writing any code.
 
 ### Acme Corp (`/acme.html`) — Multi-Step Form
+
 - **4 step wizard** with progress bar and Next/Back navigation
 - Step validation — must fill required fields before proceeding
 - **Typeahead** school field (type to search, click a suggestion)
@@ -91,6 +92,7 @@ Open each form in your browser to explore them before writing any code.
 - Review page before final submit, then a success page with confirmation ID
 
 ### Globex Corporation (`/globex.html`) — Single-Page Accordion Form
+
 - **Accordion sections** (click headers to expand/collapse) — all on one page
 - **Toggle switches** instead of radio buttons for yes/no
 - **Chip selectors** instead of checkboxes for skills (click chips to toggle)
@@ -118,6 +120,7 @@ Implement `src/automator.ts` so that running `npm start` successfully submits ap
 5. Return an `ApplicationResult` for each
 
 **Run your automation:**
+
 ```bash
 # Start the mock form server (in one terminal)
 npm run serve
@@ -128,7 +131,7 @@ npm start
 
 ### Part 2: Architecture (~30 min - 1 hour)
 
-This is where system design shows up *in your code*, not in a doc. Your code structure should answer:
+This is where system design shows up _in your code_, not in a doc. Your code structure should answer:
 
 - **How do you detect which platform you're on?** (URL matching, page content, etc.)
 - **How do you swap between platform-specific implementations?** (Strategy pattern, registry, etc.)
@@ -165,11 +168,11 @@ Submit your completed project as a **GitHub repo**. Include:
 
 ## D) Evaluation Criteria
 
-| Criteria | Weight | What We're Looking For |
-|---|---|---|
-| **Automation Quality** | 35% | Does it work? Does it handle both forms, all field types, and edge cases? |
-| **Code Design** | 40% | Is it well-structured? Could a new ATS be added cleanly? Are abstractions earned, not forced? |
-| **Human-Like Behavior** | 25% | Are interactions realistic? Variable delays, natural typing? |
+| Criteria                | Weight | What We're Looking For                                                                        |
+| ----------------------- | ------ | --------------------------------------------------------------------------------------------- |
+| **Automation Quality**  | 35%    | Does it work? Does it handle both forms, all field types, and edge cases?                     |
+| **Code Design**         | 40%    | Is it well-structured? Could a new ATS be added cleanly? Are abstractions earned, not forced? |
+| **Human-Like Behavior** | 25%    | Are interactions realistic? Variable delays, natural typing?                                  |
 
 ### Bonus Points
 

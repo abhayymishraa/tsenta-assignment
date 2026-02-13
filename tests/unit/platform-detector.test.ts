@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { detectPlatform, PlatformDetectionError } from "../../src/core/platform-detector";
+import {
+  detectPlatform,
+  PlatformDetectionError,
+} from "@/core/platform-detector";
 
 test.describe("Platform Detector", () => {
   test("detects acme from URL", () => {

@@ -22,7 +22,10 @@ export class Logger {
     this.platform = platform;
 
     // Per-platform screenshot folder with run timestamp
-    const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    const timestamp = new Date()
+      .toISOString()
+      .replace(/[:.]/g, "-")
+      .slice(0, 19);
     this.runDir = `${env.SCREENSHOT_DIR}/${platform}-${timestamp}`;
   }
 

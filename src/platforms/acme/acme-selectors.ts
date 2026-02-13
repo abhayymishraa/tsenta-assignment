@@ -22,7 +22,8 @@ export const ACME = {
   // Step 3: Additional Questions
   workAuthRadio: (value: string) => `input[name="workAuth"][value="${value}"]`,
   visaSponsorshipGroup: "#visa-sponsorship-group",
-  visaRadio: (value: string) => `input[name="visaSponsorship"][value="${value}"]`,
+  visaRadio: (value: string) =>
+    `input[name="visaSponsorship"][value="${value}"]`,
   startDate: "#start-date",
   salaryExpectation: "#salary-expectation",
   referral: "#referral",

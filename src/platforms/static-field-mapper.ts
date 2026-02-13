@@ -7,15 +7,15 @@ export class StaticFieldMapper implements IFieldMapper {
   private mappings: Record<string, Record<string, string>>;
   private cache: ICache;
 
-  constructor(
-    mappings: Record<string, Record<string, string>>,
-    cache: ICache,
-  ) {
+  constructor(mappings: Record<string, Record<string, string>>, cache: ICache) {
     this.mappings = mappings;
     this.cache = cache;
   }
 
-  async mapValue(category: string, profileValue: string): Promise<string | undefined> {
+  async mapValue(
+    category: string,
+    profileValue: string,
+  ): Promise<string | undefined> {
     // Try static mapping first
     const categoryMap = this.mappings[category];
     if (categoryMap?.[profileValue]) {

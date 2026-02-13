@@ -9,8 +9,6 @@ import { detectPlatform } from "@/core/platform-detector";
 import { createPlatform } from "@/platforms";
 import { Logger } from "@/core/logger";
 
-const TRACES_DIR = "traces";
-
 // Orchestrates the full automation flow: browser launch, platform detection,
 // form filling, and cleanup. Supports trace recording and AI-ready deps.
 export class ApplicationOrchestrator {
@@ -45,7 +43,12 @@ export class ApplicationOrchestrator {
       const platformType = detectPlatform(url);
       this.log.info("detection", `Detected platform: ${platformType}`);
 
-      const platform = createPlatform(platformType, page, this.profile, this.deps);
+      const platform = createPlatform(
+        platformType,
+        page,
+        this.profile,
+        this.deps,
+      );
       const result = await platform.apply();
 
       await this.saveTrace(context, platformType);
@@ -68,12 +71,15 @@ export class ApplicationOrchestrator {
     }
   }
 
-  private async saveTrace(context: BrowserContext | undefined, label: string): Promise<void> {
+  private async saveTrace(
+    context: BrowserContext | undefined,
+    label: string,
+  ): Promise<void> {
     if (!env.ENABLE_TRACING || !context) return;
 
     try {
-      mkdirSync(TRACES_DIR, { recursive: true });
-      const tracePath = `${TRACES_DIR}/${label}-${Date.now()}.zip`;
+      mkdirSync(env.TRACES_DIR, { recursive: true });
+      const tracePath = `${env.TRACES_DIR}/${label}-${Date.now()}.zip`;
       await context.tracing.stop({ path: tracePath });
       this.log.info("tracing", `Trace saved: ${tracePath}`);
     } catch {

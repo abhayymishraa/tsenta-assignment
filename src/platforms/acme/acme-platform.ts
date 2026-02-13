@@ -41,10 +41,16 @@ export class AcmePlatform extends BasePlatform {
     await this.fileUpload.upload(ACME.resume, env.RESUME_PATH);
     await this.human.betweenFields();
 
-    const experience = await this.resolveMapping("experience", this.profile.experienceLevel);
+    const experience = await this.resolveMapping(
+      "experience",
+      this.profile.experienceLevel,
+    );
     await this.fields.selectDropdown(ACME.experienceLevel, experience);
 
-    const education = await this.resolveMapping("education", this.profile.education);
+    const education = await this.resolveMapping(
+      "education",
+      this.profile.education,
+    );
     await this.fields.selectDropdown(ACME.education, education);
 
     await this.fillSchoolTypeahead();
@@ -70,10 +76,16 @@ export class AcmePlatform extends BasePlatform {
     await this.fields.fillDate(ACME.startDate, this.profile.earliestStartDate);
 
     if (this.profile.salaryExpectation) {
-      await this.fields.fillInput(ACME.salaryExpectation, this.profile.salaryExpectation);
+      await this.fields.fillInput(
+        ACME.salaryExpectation,
+        this.profile.salaryExpectation,
+      );
     }
 
-    const referral = await this.resolveMapping("referral", this.profile.referralSource);
+    const referral = await this.resolveMapping(
+      "referral",
+      this.profile.referralSource,
+    );
     await this.fields.selectDropdown(ACME.referral, referral);
 
     await this.fields.fillTextarea(ACME.coverLetter, this.profile.coverLetter);
@@ -90,10 +102,14 @@ export class AcmePlatform extends BasePlatform {
 
     await this.fields.click(ACME.submitButton);
 
-    await this.page.locator(ACME.successPage).waitFor({ state: "visible", timeout: 10000 });
+    await this.page
+      .locator(ACME.successPage)
+      .waitFor({ state: "visible", timeout: 10000 });
     await this.human.pageTransition();
 
-    const confirmationId = await this.page.locator(ACME.confirmationId).textContent();
+    const confirmationId = await this.page
+      .locator(ACME.confirmationId)
+      .textContent();
     this.log.endStep("submit");
 
     return confirmationId ?? "";
@@ -102,7 +118,10 @@ export class AcmePlatform extends BasePlatform {
   // -- Private helpers --
 
   // Resolve mapping through AI field mapper if available, else static
-  private async resolveMapping(category: string, profileValue: string): Promise<string> {
+  private async resolveMapping(
+    category: string,
+    profileValue: string,
+  ): Promise<string> {
     if (this.fieldMapper) {
       const mapped = await this.fieldMapper.mapValue(category, profileValue);
       if (mapped) return mapped;

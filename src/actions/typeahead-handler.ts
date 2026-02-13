@@ -39,7 +39,9 @@ export class TypeaheadHandler {
     }
 
     // Wait for dropdown to appear and select matching item
-    await this.page.locator(config.dropdownSelector).waitFor({ state: "visible", timeout: 5000 });
+    await this.page
+      .locator(config.dropdownSelector)
+      .waitFor({ state: "visible", timeout: 5000 });
     await this.human.delay(100, 250);
 
     await this.selectMatch(config);
@@ -54,11 +56,15 @@ export class TypeaheadHandler {
   private async waitForSpinner(selector: string): Promise<void> {
     // Wait for spinner to appear then disappear
     try {
-      await this.page.locator(selector).waitFor({ state: "visible", timeout: 1000 });
+      await this.page
+        .locator(selector)
+        .waitFor({ state: "visible", timeout: 1000 });
     } catch {
       // Spinner may have already appeared and gone
     }
-    await this.page.locator(selector).waitFor({ state: "hidden", timeout: 5000 });
+    await this.page
+      .locator(selector)
+      .waitFor({ state: "hidden", timeout: 5000 });
     await this.human.delay(100, 200);
   }
 

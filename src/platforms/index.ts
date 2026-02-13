@@ -6,7 +6,11 @@ import type { PlatformDeps } from "@/platforms/base-platform";
 import { AcmePlatform } from "@/platforms/acme/acme-platform";
 import { GlobexPlatform } from "@/platforms/globex/globex-platform";
 
-type PlatformConstructor = new (page: Page, profile: UserProfile, deps?: PlatformDeps) => BasePlatform;
+type PlatformConstructor = new (
+  page: Page,
+  profile: UserProfile,
+  deps?: PlatformDeps,
+) => BasePlatform;
 
 // Registry maps platform identifiers to their implementations.
 // Add new platforms here -- no changes needed elsewhere.
