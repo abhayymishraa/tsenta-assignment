@@ -32,7 +32,6 @@ export abstract class BasePlatform {
   protected typeahead: TypeaheadHandler;
   protected fileUpload: FileUploadHandler;
 
-  // AI-ready extension points with sensible defaults
   protected fieldMapper?: IFieldMapper;
   protected selectorResolver: ISelectorResolver;
   protected fallback: IFallbackStrategy;
@@ -47,7 +46,6 @@ export abstract class BasePlatform {
     this.typeahead = new TypeaheadHandler(page, this.human);
     this.fileUpload = new FileUploadHandler(page);
 
-    // Inject AI-ready deps or use defaults
     this.cache = deps?.cache ?? new MemoryCache();
     this.fieldMapper = deps?.fieldMapper;
     this.selectorResolver = deps?.selectorResolver ?? new StaticSelectorResolver(this.cache);
@@ -69,26 +67,24 @@ export abstract class BasePlatform {
       this.log.startStep("application");
       await this.human.readingPause();
 
-      await this.fillPersonalInfo();
-      await this.fillExperience();
-      await this.fillAdditionalQuestions();
+      await this.runStep("01-personal-info", () => this.fillPersonalInfo());
+      await this.runStep("02-experience", () => this.fillExperience());
+      await this.runStep("03-additional", () => this.fillAdditionalQuestions());
 
-      const confirmationId = await this.submitForm();
+      const confirmationId = await this.runStep("04-submit", () => this.submitForm());
 
       this.log.endStep("application");
 
       return {
         success: true,
-        confirmationId,
+        confirmationId: confirmationId ?? undefined,
         durationMs: Date.now() - startTime,
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       this.log.error("application", message);
 
-      const screenshotPath = await this.log
-        .screenshot(this.page, "error")
-        .catch(() => undefined);
+      const screenshotPath = await this.log.screenshot(this.page, "error");
 
       return {
         success: false,
@@ -96,6 +92,22 @@ export abstract class BasePlatform {
         screenshotPath,
         durationMs: Date.now() - startTime,
       };
+    }
+  }
+
+  // Wraps each step with logging, screenshots, and error capture
+  private async runStep<T>(name: string, fn: () => Promise<T>): Promise<T> {
+    this.log.startStep(name);
+
+    try {
+      const result = await fn();
+      await this.log.screenshot(this.page, name);
+      this.log.endStep(name);
+      return result;
+    } catch (error) {
+      await this.log.screenshot(this.page, `${name}-ERROR`);
+      this.log.endStep(name);
+      throw error;
     }
   }
 

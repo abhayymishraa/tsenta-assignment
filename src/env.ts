@@ -6,4 +6,6 @@ export const env = {
   HEADLESS: process.env.HEADLESS === "true",
   RESUME_PATH: process.env.RESUME_PATH ?? "fixtures/sample-resume.pdf",
   SCREENSHOT_DIR: process.env.SCREENSHOT_DIR ?? "screenshots",
+  ENABLE_SCREENSHOTS: process.env.ENABLE_SCREENSHOTS !== "false",
+  ENABLE_TRACING: process.env.ENABLE_TRACING !== "false",
 } as const;

@@ -1,4 +1,6 @@
 import { chromium } from "playwright";
+import { mkdirSync } from "node:fs";
+import type { BrowserContext } from "playwright";
 import type { UserProfile, ApplicationResult } from "@/types";
 import type { PlatformDeps } from "@/platforms/base-platform";
 import { env } from "@/env";
@@ -7,8 +9,10 @@ import { detectPlatform } from "@/core/platform-detector";
 import { createPlatform } from "@/platforms";
 import { Logger } from "@/core/logger";
 
+const TRACES_DIR = "traces";
+
 // Orchestrates the full automation flow: browser launch, platform detection,
-// form filling, and cleanup. Accepts optional AI-ready dependencies.
+// form filling, and cleanup. Supports trace recording and AI-ready deps.
 export class ApplicationOrchestrator {
   private profile: UserProfile;
   private log: Logger;
@@ -23,12 +27,17 @@ export class ApplicationOrchestrator {
   async applyToJob(url: string): Promise<ApplicationResult> {
     const startTime = Date.now();
     const browser = await chromium.launch({ headless: env.HEADLESS });
+    let context: BrowserContext | undefined;
 
     try {
-      const context = await browser.newContext({
+      context = await browser.newContext({
         viewport: BROWSER_CONFIG.viewport,
         userAgent: BROWSER_CONFIG.userAgent,
       });
+
+      if (env.ENABLE_TRACING) {
+        await context.tracing.start({ screenshots: true, snapshots: true });
+      }
 
       const page = await context.newPage();
       await page.goto(url, { waitUntil: "domcontentloaded" });
@@ -36,14 +45,18 @@ export class ApplicationOrchestrator {
       const platformType = detectPlatform(url);
       this.log.info("detection", `Detected platform: ${platformType}`);
 
-      // Pass AI deps through to the platform
       const platform = createPlatform(platformType, page, this.profile, this.deps);
       const result = await platform.apply();
+
+      await this.saveTrace(context, platformType);
 
       return result;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       this.log.error("orchestrator", message);
+
+      // Save trace on failure too -- most useful for post-mortem debugging
+      await this.saveTrace(context, "error");
 
       return {
         success: false,
@@ -52,6 +65,19 @@ export class ApplicationOrchestrator {
       };
     } finally {
       await browser.close();
-    } 
+    }
+  }
+
+  private async saveTrace(context: BrowserContext | undefined, label: string): Promise<void> {
+    if (!env.ENABLE_TRACING || !context) return;
+
+    try {
+      mkdirSync(TRACES_DIR, { recursive: true });
+      const tracePath = `${TRACES_DIR}/${label}-${Date.now()}.zip`;
+      await context.tracing.stop({ path: tracePath });
+      this.log.info("tracing", `Trace saved: ${tracePath}`);
+    } catch {
+      this.log.warn("tracing", "Failed to save trace");
+    }
   }
 }
